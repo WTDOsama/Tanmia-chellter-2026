@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل مراكز ومخيمات الإيواء — دير البلح</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --surface:#ffffff; --surface2:#f8fafc;
+    --border:#e4e8ef; --border2:#eef1f6;
+    --text:#16202e; --muted:#5b6b7f; --faint:#8b98a9;
+    --gold:#b45309; --gold-strong:#d97706; --gold-soft:#fef3c7; --gold-line:#f6d48b;
+    --green:#047857; --green-soft:#ecfdf5; --green-line:#a7f3d0;
+    --amber:#b45309; --amber-soft:#fffbeb;
+    --rose:#be123c; --rose-soft:#fff1f2; --rose-line:#fecdd3;
+    --slate:#334155; --slate-soft:#f1f5f9;
+    --shadow:0 1px 2px rgba(22,32,46,.05),0 4px 14px rgba(22,32,46,.06);
+    --shadow-up:0 6px 24px rgba(22,32,46,.13);
+    --ring:rgba(217,119,6,.35);
+  }
+  [data-theme="dark"]{
+    --bg:#0d131b; --surface:#161e28; --surface2:#1b2431;
+    --border:#26303e; --border2:#1f2836;
+    --text:#e7ecf3; --muted:#9aabbd; --faint:#6e7f92;
+    --gold:#f5b04c; --gold-strong:#f59e0b; --gold-soft:#3a2a10; --gold-line:#6b4c17;
+    --green:#34d399; --green-soft:#0c2b22; --green-line:#1d5a44;
+    --amber:#fbbf24; --amber-soft:#2f2410;
+    --rose:#fb7185; --rose-soft:#331420; --rose-line:#6b2437;
+    --slate:#cbd5e1; --slate-soft:#1e2836;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);
+    --shadow-up:0 6px 24px rgba(0,0,0,.5);
+    --ring:rgba(245,158,11,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI","Noto Sans Arabic","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  bdi{unicode-bidi:isolate}
+  .num{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+
+  /* ===== Header ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .head-in{
+    max-width:1200px;margin:0 auto;padding:12px 20px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-badge{
+    width:44px;height:44px;border-radius:13px;flex:none;
+    background:linear-gradient(135deg,#f7c56a,#e8930c 60%,#d97706);
+    display:grid;place-items:center;
+    box-shadow:0 3px 10px rgba(217,119,6,.35);
+  }
+  .brand-badge svg{width:26px;height:26px;fill:#fff}
+  .brand h1{font-size:17px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .brand small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+
+  .search-wrap{
+    flex:1;min-width:260px;max-width:640px;position:relative;margin-inline-start:auto;
+  }
+  .search-wrap .icon{
+    position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);
+    width:19px;height:19px;fill:var(--faint);pointer-events:none;
+  }
+  #q{
+    width:100%;height:47px;font:inherit;font-size:15.5px;color:var(--text);
+    background:var(--surface2);border:1.5px solid var(--border);border-radius:999px;
+    padding-inline:45px 58px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  #q::placeholder{color:var(--faint)}
+  #q:focus{border-color:var(--gold-strong);box-shadow:0 0 0 4px var(--ring);background:var(--surface)}
+  .kbd{
+    position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--faint);border:1px solid var(--border);border-radius:7px;
+    padding:1px 9px;background:var(--surface);user-select:none;
+  }
+  #clearBtn{
+    position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
+    display:none;border:none;background:var(--slate-soft);color:var(--muted);
+    width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;
+  }
+  #clearBtn.on{display:block}
+
+  .theme-btn{
+    width:44px;height:44px;border-radius:13px;flex:none;cursor:pointer;
+    border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);
+    display:grid;place-items:center;transition:transform .15s,border-color .15s;
+  }
+  .theme-btn:hover{border-color:var(--gold-strong);transform:translateY(-1px)}
+  .theme-btn svg{width:21px;height:21px;fill:currentColor}
+
+  /* ===== Stats ===== */
+  .stats{
+    max-width:1200px;margin:20px auto 0;padding:0 20px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;
+  }
+  .stat{
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--c,var(--gold-strong))}
+  .stat .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--cs,var(--gold-soft))}
+  .stat .ic svg{width:20px;height:20px;fill:var(--c,var(--gold-strong))}
+  .stat b{display:block;font-size:21px;font-weight:800;line-height:1.2}
+  .stat span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+  .stat .sub{font-size:11px;color:var(--faint)}
+
+  /* ===== Toolbar ===== */
+  .toolbar{
+    max-width:1200px;margin:18px auto 0;padding:0 20px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip-f{
+    border:1.5px solid var(--border);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;font-weight:600;
+    cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:7px;
+  }
+  .chip-f .n{
+    font-size:11.5px;background:var(--slate-soft);color:var(--muted);
+    border-radius:999px;padding:0 8px;line-height:19px;
+  }
+  .chip-f:hover{border-color:var(--gold-line)}
+  .chip-f.on{
+    background:linear-gradient(135deg,#f7c56a,#d97706);border-color:transparent;color:#fff;
+    box-shadow:0 3px 10px rgba(217,119,6,.3);
+  }
+  .chip-f.on .n{background:rgba(255,255,255,.25);color:#fff}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .dot.off{background:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
+  .chip-f.on .dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+
+  .sort-wrap{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+  .sort-wrap label{font-size:13px;color:var(--faint)}
+  select{
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;
+    background:var(--surface);border:1.5px solid var(--border);border-radius:11px;
+    padding:7px 12px;outline:none;
+  }
+  select:focus{border-color:var(--gold-strong);box-shadow:0 0 0 3px var(--ring)}
+
+  /* ===== Results meta ===== */
+  .resmeta{
+    max-width:1200px;margin:14px auto 0;padding:0 20px;
+    display:flex;align-items:baseline;gap:8px;color:var(--muted);font-size:13.5px;
+  }
+  .resmeta b{color:var(--gold-strong);font-size:15px}
+  mark{
+    background:var(--gold-soft);color:var(--gold);border-radius:4px;padding:0 2px;
+    box-shadow:inset 0 -1.5px 0 var(--gold-line);
+  }
+  [data-theme="dark"] mark{color:var(--gold-strong)}
+
+  /* ===== Cards ===== */
+  main{max-width:1200px;margin:14px auto 30px;padding:0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:17px;
+    padding:16px 17px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:11px;
+    transition:transform .16s,box-shadow .16s,border-color .16s;position:relative;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-color:var(--gold-line)}
+  .card.inactive{opacity:.82;background:var(--surface2)}
+  .card-head{display:flex;align-items:center;gap:10px}
+  .code{
+    flex:none;font-weight:800;font-size:13px;color:var(--slate);
+    background:var(--slate-soft);border:1px solid var(--border);
+    border-radius:9px;padding:3px 10px;direction:ltr;font-variant-numeric:tabular-nums;
+  }
+  .card-head .code.hl{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold)}
+  [data-theme="dark"] .card-head .code.hl{color:var(--gold-strong)}
+  .card-head h3{font-size:16.5px;font-weight:800;flex:1;min-width:0;line-height:1.35}
+  .badge{
+    flex:none;display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;border-radius:999px;padding:3.5px 11px;
+  }
+  .badge.on{color:var(--green);background:var(--green-soft);border:1px solid var(--green-line)}
+  .badge.no{color:var(--rose);background:var(--rose-soft);border:1px solid var(--rose-line)}
+  .badge .dot{width:7px;height:7px;background:currentColor;box-shadow:none}
+
+  .meta{display:flex;gap:7px 16px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+  .meta .mi{display:inline-flex;align-items:center;gap:6px}
+  .meta svg{width:14px;height:14px;fill:var(--faint)}
+
+  .people{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-block:1px dashed var(--border2);padding:10px 0}
+  @media (max-width:430px){.people{grid-template-columns:1fr}}
+  .person{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .person .role{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.2px}
+  .person .pname{font-size:13.5px;font-weight:700;line-height:1.4}
+  .person a{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    color:var(--gold);text-decoration:none;direction:ltr;unicode-bidi:isolate;
+    width:fit-content;font-variant-numeric:tabular-nums;
+  }
+  [data-theme="dark"] .person a{color:var(--gold-strong)}
+  .person a:hover{text-decoration:underline}
+  .person svg{width:13px;height:13px;fill:currentColor;flex:none}
+
+  .addr{font-size:12.5px;color:var(--muted);line-height:1.55;display:flex;gap:6px}
+  .addr svg{width:14px;height:14px;fill:var(--faint);flex:none;margin-top:3px}
+  .addr .detail{color:var(--faint)}
+
+  .fam{background:var(--surface2);border:1px solid var(--border2);border-radius:13px;padding:10px 12px}
+  .fam-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .fam-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 9px;display:inline-flex;gap:5px;align-items:center}
+  .fchip b{font-size:13px;font-variant-numeric:tabular-nums}
+  .fchip.p{color:var(--amber);background:var(--amber-soft);border:1px solid var(--gold-line)}
+  .fchip.a{color:var(--green);background:var(--green-soft);border:1px solid var(--green-line)}
+  .fchip.u{color:var(--rose);background:var(--rose-soft);border:1px solid var(--rose-line)}
+  .fam-total{font-size:12px;color:var(--muted);white-space:nowrap}
+  .fam-total b{font-size:19px;font-weight:800;color:var(--text);margin-inline-start:4px;font-variant-numeric:tabular-nums}
+  .bar{display:flex;height:6px;border-radius:99px;background:var(--border2);overflow:hidden;margin-top:9px}
+  .bar span{height:100%}
+  .bar .ba{background:var(--green)}
+  .bar .bp{background:var(--gold-strong)}
+  .bar .bu{background:var(--rose)}
+
+  .empty{
+    text-align:center;padding:70px 20px;color:var(--muted);
+    background:var(--surface);border:1.5px dashed var(--border);border-radius:18px;
+  }
+  .empty svg{width:46px;height:46px;fill:var(--faint);margin-bottom:12px}
+  .empty b{display:block;font-size:17px;color:var(--text);margin-bottom:4px}
+
+  /* ===== Footer ===== */
+  footer{max-width:1200px;margin:0 auto 40px;padding:0 20px}
+  .totals{
+    background:linear-gradient(135deg,var(--gold-soft),var(--surface));
+    border:1px solid var(--gold-line);border-radius:18px;padding:18px 22px;
+    display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap;box-shadow:var(--shadow);
+  }
+  .totals .t-title{font-weight:800;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:8px}
+  [data-theme="dark"] .totals .t-title{color:var(--gold-strong)}
+  .totals .t-title svg{width:18px;height:18px;fill:currentColor}
+  .t-item{font-size:13px;color:var(--muted)}
+  .t-item b{font-size:17px;font-weight:800;color:var(--text);margin-inline-start:5px;font-variant-numeric:tabular-nums}
+  .credit{margin-top:14px;text-align:center;font-size:12px;color:var(--faint)}
+
+  ::selection{background:var(--gold-soft);color:var(--gold)}
+
+  @media (max-width:640px){
+    .head-in{gap:10px}
+    .brand h1{font-size:15px;white-space:normal}
+    .search-wrap{order:3;min-width:100%}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .sort-wrap{margin-inline-start:0}
+  }
+  @media print{
+    header,.toolbar,.theme-btn,.resmeta{display:none!important}
+    body{background:#fff}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .card{break-inside:avoid;box-shadow:none}
+    footer{margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3c-.3 0-.6.14-.8.38L9.9 4.9C6.6 6.2 4 9.6 4 13.5V19a1 1 0 0 0 1 1h5.2l-1.9-3.6a.9.9 0 0 1 .8-1.3h5.8a.9.9 0 0 1 .8 1.3L13.8 20H19a1 1 0 0 0 1-1v-5.5c0-3.9-2.6-7.3-5.9-8.6l-1.3-1.52A1.04 1.04 0 0 0 12 3zm0 3.1c3 0 5.7 2.4 6.3 5.4H5.7c.6-3 3.3-5.4 6.3-5.4z"/></svg>
+      </div>
+      <div>
+        <h1>سجل مراكز ومخيمات الإيواء</h1>
+        <small>الوحدة الوسطى — دير البلح · <bdi class="num">170</bdi> مركزاً</small>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 1 0 15c-1.7 0-3.3-.6-4.6-1.6l-4.2 4.2a1.1 1.1 0 0 1-1.5-1.5l4.2-4.2A7.5 7.5 0 0 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" transform="translate(2.2)"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="ابحث برقم المركز أو اسمه…" aria-label="ابحث برقم المركز أو اسمه">
+      <button id="clearBtn" title="مسح البحث" aria-label="مسح البحث">✕</button>
+      <span class="kbd" id="kbdHint">/</span>
+    </div>
+
+    <button class="theme-btn" id="themeBtn" title="تبديل الوضع الداكن" aria-label="تبديل الوضع الداكن">
+      <svg id="icMoon" viewBox="0 0 24 24"><path d="M20.7 14.9A8.6 8.6 0 0 1 9.1 3.3a.7.7 0 0 0-.9-.9 9.7 9.7 0 1 0 13.4 13.4.7.7 0 0 0-.9-.9z"/></svg>
+      <svg id="icSun" viewBox="0 0 24 24" style="display:none"><path d="M12 7.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0-6a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zm0 18a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zM3 11h2a1 1 0 0 1 0 2H3a1 1 0 0 1 0-2zm16 0h2a1 1 0 0 1 0 2h-2a1 1 0 0 1 0-2zM5.6 4.2l1.4 1.4A1 1 0 0 1 5.6 7L4.2 5.6A1 1 0 0 1 5.6 4.2zm12.8 12.8 1.4 1.4a1 1 0 0 1-1.4 1.4l-1.4-1.4a1 1 0 0 1 1.4-1.4zM4.2 18.4l1.4-1.4a1 1 0 0 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4-1.4zM17 5.6l1.4-1.4a1 1 0 0 1 1.4 1.4L18.4 7A1 1 0 0 1 17 5.6z"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<div class="toolbar">
+  <div class="chips" id="statusChips" role="group" aria-label="تصفية حسب الحالة">
+    <button class="chip-f on" data-st="all">الكل <span class="n num">170</span></button>
+    <button class="chip-f" data-st="active"><span class="dot"></span>فعال <span class="n num">163</span></button>
+    <button class="chip-f" data-st="inactive"><span class="dot off"></span>غير فعال <span class="n num">7</span></button>
+  </div>
+  <div class="sort-wrap">
+    <label for="sort">ترتيب:</label>
+    <select id="sort">
+      <option value="default">ترتيب السجل</option>
+      <option value="code">رمز المركز (تصاعدي)</option>
+      <option value="name">الاسم (أبجدي)</option>
+      <option value="total">إجمالي الأسر (الأكثر)</option>
+      <option value="approved">الأسر المعتمدة (الأكثر)</option>
+    </select>
+  </div>
+</div>
+
+<div class="resmeta" id="resmeta"></div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 1 0 15c-1.7 0-3.3-.6-4.6-1.6l-4.2 4.2a1.1 1.1 0 0 1-1.5-1.5l4.2-4.2A7.5 7.5 0 0 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" transform="translate(2.2)"/></svg>
+    <b>لا توجد نتائج مطابقة</b>
+    جرّب رقم المركز أو جزءاً من اسمه، وتأكد من صحة الكتابة.
+  </div>
+</main>
+
+<footer>
+  <div class="totals" id="totals"></div>
+  <p class="credit">أُعدّت هذه القائمة آلياً من السجل الرقمي لمراكز ومخيمات الإيواء الشاملة — المحافظة الوسطى / دير البلح · <span id="genNote"></span></p>
+</footer>
+
+<script>
+const DATA = [{"m": 1, "code": "410", "name": "أبار النخلية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد حسني أحمد أبو اللبن", "mgrPhone": "0599510780", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 10, "approved": 143, "unapproved": 255, "total": 408}, {"m": 2, "code": "149", "name": "أبو جميزة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "وائل فايز صبري أبو شمالة", "mgrPhone": "0595628539", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح يافا امتداد شارع يافا", "pending": 23, "approved": 376, "unapproved": 293, "total": 692}, {"m": 3, "code": "557", "name": "أحمد مبيتش", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد سليم عبد الشاعر", "mgrPhone": "0595616955", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - دير البلح شرق مفترق...", "pending": 2, "approved": 0, "unapproved": 52, "total": 54}, {"m": 4, "code": "856", "name": "أرض أبو مشعل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "بسام فايز مسلم مشعل", "mgrPhone": "0597757779", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي المشاعلة", "pending": 31, "approved": 111, "unapproved": 203, "total": 345}, {"m": 5, "code": "93", "name": "أرض الخير", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد صابر ديب زيادة", "mgrPhone": "0592112041", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي - خلف الفار...", "pending": 82, "approved": 0, "unapproved": 0, "total": 82}, {"m": 6, "code": "810", "name": "أرض قطاطرة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد عبد الله محمد خطاب", "mgrPhone": "0599494156", "researcher": "عبد الله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "دير البلح - القاطع الشرقي", "pending": 1, "approved": 104, "unapproved": 46, "total": 151}, {"m": 7, "code": "2096", "name": "أيادي الخير", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "رأفت عودة شحادة شامية", "mgrPhone": "0599463061", "researcher": "عبد الله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "", "pending": 1, "approved": 90, "unapproved": 16, "total": 107}, {"m": 8, "code": "284", "name": "إيواء الترزي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "انعام حسين ح الشرافي", "mgrPhone": "0592272087", "researcher": "عبد الله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "الوسطى دير البلح شارع صلاح الدين...", "pending": 3, "approved": 86, "unapproved": 46, "total": 135}, {"m": 9, "code": "787", "name": "أرض أبو معيلق", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "نعيم خليل نعيم القمع", "mgrPhone": "0599737487", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي دير البلح البركة بجوار...", "pending": 5, "approved": 107, "unapproved": 76, "total": 188}, {"m": 10, "code": "91", "name": "أرض التل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد حاتم مسلم أبو عيد", "mgrPhone": "0597630003", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 29, "approved": 0, "unapproved": 0, "total": 29}, {"m": 11, "code": "301", "name": "أرض شراب", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود اسماعيل عطيه العقاد", "mgrPhone": "0567600147", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البلد", "addrDetail": "دير البلح غرب مفترق شهداء الأقصى...", "pending": 0, "approved": 408, "unapproved": 133, "total": 541}, {"m": 12, "code": "927", "name": "أرض صرصور", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "فراس عبد الرحمن يوسف البحيصي", "mgrPhone": "0597733616", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "القاطع الشمالي شارع كلية فلسطين...", "pending": 0, "approved": 137, "unapproved": 57, "total": 194}, {"m": 13, "code": "1945", "name": "الأصدقاء - ملعب الدرة", "active": true, "gov": "الوسطى", "date": "2026-02-19", "manager": "فارس خليل سليمان ابو سعيد", "mgrPhone": "0597795041", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البلد", "addrDetail": "دير البلح - بجانب ملعب الدرة", "pending": 3, "approved": 207, "unapproved": 103, "total": 313}, {"m": 14, "code": "649", "name": "الأمل والمحبة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد سعيد ابراهيم الشنتف", "mgrPhone": "0597899880", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - المشاعلة بجانب م...", "pending": 2, "approved": 70, "unapproved": 18, "total": 90}, {"m": 15, "code": "471", "name": "الاستقامة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عبد الله عمر موسى صيدم", "mgrPhone": "0592645888", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "مفترق الأقصى مسجد الاستقامة", "pending": 0, "approved": 112, "unapproved": 74, "total": 186}, {"m": 16, "code": "359", "name": "الاسراء", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اسامه كمال عبد القادر ابو سمك", "mgrPhone": "0567773880", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 257, "unapproved": 12, "total": 269}, {"m": 17, "code": "890", "name": "الامل", "active": false, "gov": "الوسطى", "date": "2026-01-05", "manager": "عماد نعمان العبد نصار", "mgrPhone": "0599741749", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "شارع البركة - خلف مسجد البركة", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 18, "code": "657", "name": "البدر", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "صهيب عمر محمد الحسنات", "mgrPhone": "0597762015", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "شارع البحر بجوار محطة المصدر", "pending": 11, "approved": 337, "unapproved": 68, "total": 416}, {"m": 19, "code": "483", "name": "التخلية الجنوبي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "وحيد عبد الرحيم أحمد السفيراوي", "mgrPhone": "0597547100", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي مقابل النادي البحري ب...", "pending": 0, "approved": 136, "unapproved": 113, "total": 249}, {"m": 20, "code": "1230", "name": "الترابط", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "جهاد مسلم عوض الله ابو جراد", "mgrPhone": "0598807373", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 21, "code": "1253", "name": "التوبة", "active": true, "gov": "الوسطى", "date": "2026-01-11", "manager": "زياد ابراهيم حسين الديراوي", "mgrPhone": "0599024074", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > بشارة", "addrDetail": "دير البلح - القاطع الغربي البروك بجو...", "pending": 1, "approved": 482, "unapproved": 68, "total": 551}, {"m": 22, "code": "1228", "name": "الحكر", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "صالح عطوه عبد ابو عمرة", "mgrPhone": "0598860011", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "القاطع الشرقي - دير البلح - شارع ال...", "pending": 6, "approved": 153, "unapproved": 468, "total": 627}, {"m": 23, "code": "728", "name": "الرافدين", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد محيسن حسين الشريحي", "mgrPhone": "0599768458", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي المشاعلة...", "pending": 27, "approved": 131, "unapproved": 6, "total": 164}, {"m": 24, "code": "1996", "name": "الرحمة - المشاعلة", "active": true, "gov": "الوسطى", "date": "2026-02-21", "manager": "أحمد فتحي يحيى فياض", "mgrPhone": "0599793710", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "دير البلح -المشاعلة -بالقرب من مخ...", "pending": 36, "approved": 198, "unapproved": 39, "total": 273}, {"m": 25, "code": "2097", "name": "الزراعة", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "عبد الله غانم سليمان المغني", "mgrPhone": "0599793188", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > البلد", "addrDetail": "ديرالبلح - بجوار مديرية الزراعة", "pending": 2, "approved": 64, "unapproved": 18, "total": 84}, {"m": 26, "code": "369", "name": "الست أميرة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد رمضان عبد الرحمن فطاير", "mgrPhone": "0592024845", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "شارع البركة-دير البلح - شارع البركة دير البلاود", "pending": 17, "approved": 973, "unapproved": 147, "total": 1137}, {"m": 27, "code": "2103", "name": "السلام البحر", "active": true, "gov": "الوسطى", "date": "2026-03-01", "manager": "رجب سامي رجب الحرازين", "mgrPhone": "0592024160", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "دير البلح المشاعله ارض فياض الغربيه", "pending": 12, "approved": 83, "unapproved": 32, "total": 127}, {"m": 28, "code": "2281", "name": "السلام الجنوبي", "active": true, "gov": "الوسطى", "date": "2026-03-26", "manager": "شادي خيري ع حمد", "mgrPhone": "0593110707", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح - المعسكر - مدرسة الإعداد...", "pending": 6, "approved": 133, "unapproved": 19, "total": 158}, {"m": 29, "code": "2282", "name": "السلام الشمالي", "active": true, "gov": "الوسطى", "date": "2026-03-26", "manager": "جميل خليل جبر نعيم", "mgrPhone": "0599529846", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح -المعسكر - مدرسة الابتدائ...", "pending": 1, "approved": 205, "unapproved": 3, "total": 209}, {"m": 30, "code": "2061", "name": "السلام الصامد", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "انور أحمد قدوره صالح", "mgrPhone": "0599654710", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 31, "code": "721", "name": "الشام", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سيد اسماعيل أحمد ابو عمره", "mgrPhone": "0595230303", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - المشاعلة شرق الجسر", "pending": 16, "approved": 84, "unapproved": 1, "total": 101}, {"m": 32, "code": "805", "name": "الشراع", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أيمن محمود كامل مدوخ", "mgrPhone": "0595315050", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "شرق دير البلح", "pending": 12, "approved": 120, "unapproved": 14, "total": 146}, {"m": 33, "code": "527", "name": "الشيماء", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "طارق امين محمد ديب عبد الدايم", "mgrPhone": "0592650660", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "مقابل جمعية العودة الصحية شارع ا...", "pending": 0, "approved": 77, "unapproved": 2, "total": 79}, {"m": 34, "code": "586", "name": "الصفا دير البلح 1", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "مهنا هاني ا شبات", "mgrPhone": "0598908829", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي شارع الرش...", "pending": 10, "approved": 178, "unapproved": 1, "total": 189}, {"m": 35, "code": "196", "name": "الصفا دير البلح 2", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "مصطفى عوض مصطفى العفيفي", "mgrPhone": "0599915733", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 36, "code": "364", "name": "الطيب", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "امجد عبد الهادي م**** الطيب", "mgrPhone": "0592160000", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 0, "approved": 62, "unapproved": 12, "total": 74}, {"m": 37, "code": "659", "name": "العائلة", "active": false, "gov": "الوسطى", "date": "2026-01-05", "manager": "كرم محمد رزق صالحة", "mgrPhone": "0592598086", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "القاطع الجنوبي دير البلح شارع البرك...", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 38, "code": "2100", "name": "العزازمة", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "انور أحمد محمد اللوح", "mgrPhone": "0599541162", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 8, "approved": 96, "unapproved": 32, "total": 136}, {"m": 39, "code": "1926", "name": "العطاء دير البلح", "active": true, "gov": "الوسطى", "date": "2026-02-17", "manager": "خالد عبد الله عبد الرؤوف البومي", "mgrPhone": "0595858368", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 0, "approved": 294, "unapproved": 44, "total": 338}, {"m": 40, "code": "262", "name": "العودة أرض فياض", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اسماعيل اسعد ع ********* فياض", "mgrPhone": "0598196607", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 4, "approved": 165, "unapproved": 79, "total": 248}, {"m": 41, "code": "813", "name": "العودة أرض القدوة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حيدر عبد ربه ع** ابو سبت", "mgrPhone": "0599052717", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح شارع الرشيد بجانب المطب...", "pending": 61, "approved": 0, "unapproved": 0, "total": 61}, {"m": 42, "code": "795", "name": "الغربة 2", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عبد العليم ربيع عبد الله محيسن", "mgrPhone": "0599891966", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي دير البلح - البركة... ش...", "pending": 6, "approved": 197, "unapproved": 25, "total": 228}, {"m": 43, "code": "127", "name": "الفجر", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد حاتم مسلم ابو عيد", "mgrPhone": "0597630003", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي دير البلح - خلف مصل...", "pending": 131, "approved": 1, "unapproved": 0, "total": 132}, {"m": 44, "code": "554", "name": "الفجر الشبابي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد نايف أحمد السميري", "mgrPhone": "0597918612", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - دير البلح شرق موق...", "pending": 24, "approved": 0, "unapproved": 0, "total": 24}, {"m": 45, "code": "1256", "name": "الفردوس", "active": true, "gov": "الوسطى", "date": "2026-01-11", "manager": "كفاح احمد سالم ابو مغصيب", "mgrPhone": "0598284073", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 46, "code": "8", "name": "الفرقان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "مؤمن مصطفى محمود اللوح", "mgrPhone": "0595191847", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "القاطع الشرقي - دير البلح - شارع ال...", "pending": 2, "approved": 144, "unapproved": 66, "total": 212}, {"m": 47, "code": "235", "name": "القدس الحرة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سلامه خليل سلامه ابو فياض", "mgrPhone": "0598780375", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي المشاعلة أ...", "pending": 0, "approved": 179, "unapproved": 11, "total": 190}, {"m": 48, "code": "893", "name": "القسطل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اياد حسن سليمان ابو غرابه", "mgrPhone": "0569190168", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "القاطع الشرقي - شرق دير البلح", "pending": 7, "approved": 286, "unapproved": 3, "total": 296}, {"m": 49, "code": "539", "name": "الكرم", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اشرف جمال رابح العطا", "mgrPhone": "0597728856", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > أم ظهير", "addrDetail": "دير البلح - مقابل ارض ابو هولي", "pending": 28, "approved": 96, "unapproved": 22, "total": 146}, {"m": 50, "code": "403", "name": "اللد", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حماد خالد حماد ابو خماش", "mgrPhone": "0599371682", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي المشاعلة", "pending": 14, "approved": 74, "unapproved": 9, "total": 97}, {"m": 51, "code": "1936", "name": "المجدل", "active": true, "gov": "الوسطى", "date": "2026-02-18", "manager": "محمد عوض الله محمد عايد", "mgrPhone": "0595580842", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "دير البلح - جنوب المستشفى الأمريكي", "pending": 1, "approved": 187, "unapproved": 3, "total": 191}, {"m": 52, "code": "561", "name": "المخيم البركة الجنوبي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سالم محمد بن **** ابو شماس", "mgrPhone": "0592152539", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "", "pending": 0, "approved": 43, "unapproved": 44, "total": 87}, {"m": 53, "code": "10", "name": "المزرعة الشرقية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد عبد الرؤوف علي نعيم", "mgrPhone": "0595614517", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "القاطع الشرقي - شرق دير البلح", "pending": 0, "approved": 0, "unapproved": 33, "total": 33}, {"m": 54, "code": "237", "name": "المصري 7", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حامد محمد حامد الزنط", "mgrPhone": "0595306164", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > صلاح الدين", "addrDetail": "دير البلح القاطع الشمالي شارع مس...", "pending": 1, "approved": 59, "unapproved": 26, "total": 86}, {"m": 55, "code": "203", "name": "المعاقين", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "مدحت محمد يوسف ابو علوه", "mgrPhone": "0597385989", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > صلاح الدين", "addrDetail": "شارع الأقصى بجوار مدرسة المعقو...", "pending": 121, "approved": 9, "unapproved": 0, "total": 130}, {"m": 56, "code": "15", "name": "المناصرة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "ربيع أحمد ربيع سويدان", "mgrPhone": "0597383244", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > صلاح الدين", "addrDetail": "شرق مستشفى الأقصى غرب كلية ال...", "pending": 1, "approved": 99, "unapproved": 17, "total": 117}, {"m": 57, "code": "481", "name": "المنتزة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "ادهم اسماعيل موسى البرديني", "mgrPhone": "0598822915", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "القاطع الشرقي - شرق دير البلح", "pending": 0, "approved": 151, "unapproved": 32, "total": 183}, {"m": 58, "code": "673", "name": "النادي البحري الشمالي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "ايمن سعيد احمد عبيد", "mgrPhone": "0599710205", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي شارع الرش...", "pending": 0, "approved": 159, "unapproved": 49, "total": 208}, {"m": 59, "code": "1231", "name": "النجوم الشرقي", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "مهند عبد الرحمن جابر فياض", "mgrPhone": "0595166305", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "القاطع الغربي - دير البلح المشاعلة أ...", "pending": 3, "approved": 111, "unapproved": 15, "total": 129}, {"m": 60, "code": "418", "name": "النخيل الشرقي ( الكرامة)", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد صبري علي قاسم", "mgrPhone": "0592639747", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 0, "approved": 173, "unapproved": 97, "total": 270}, {"m": 61, "code": "236", "name": "النور دير البلح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد صلاح محمد الدواهيدي", "mgrPhone": "0566171328", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي المشاعلة ب...", "pending": 4, "approved": 185, "unapproved": 137, "total": 326}, {"m": 62, "code": "1946", "name": "النورس", "active": true, "gov": "الوسطى", "date": "2026-02-19", "manager": "شادي فؤاد خليل حلس", "mgrPhone": "0598321812", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح - شارع النخيل", "pending": 16, "approved": 240, "unapproved": 15, "total": 271}, {"m": 63, "code": "607", "name": "الهيئة الفلسطينية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "هالة رزق ابراهيم الحرازين", "mgrPhone": "0598880877", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > أبو عريف", "addrDetail": "القاطع الشرقي - دير البلح - شارع ال...", "pending": 21, "approved": 107, "unapproved": 5, "total": 133}, {"m": 64, "code": "599", "name": "الوحدة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اكرم علي ديب الكفارنه", "mgrPhone": "0599880129", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - دير البلح المشاعلة ب...", "pending": 5, "approved": 61, "unapproved": 8, "total": 74}, {"m": 65, "code": "1994", "name": "الوسام", "active": true, "gov": "الوسطى", "date": "2026-02-21", "manager": "محمد سويلم ح** ابوعواد", "mgrPhone": "0599188449", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 66, "code": "992", "name": "الوصال", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "شادي احمد نسيم اسماعيل فرجات", "mgrPhone": "0598707435", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "دير البلح القاطع الشمالي شارع الس...", "pending": 1, "approved": 61, "unapproved": 18, "total": 80}, {"m": 67, "code": "377", "name": "انسان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسنين بسام حسنين بكر", "mgrPhone": "0597859893", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > صلاح الدين", "addrDetail": "شارع الأقصى شرق موقع الدفاع المد...", "pending": 0, "approved": 116, "unapproved": 1, "total": 117}, {"m": 68, "code": "277", "name": "ايواء البخاري", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد سليمان احمد الكرد", "mgrPhone": "0566389000", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "دير البلح البلد شارع البركة بجوار مول...", "pending": 81, "approved": 196, "unapproved": 6, "total": 283}, {"m": 69, "code": "612", "name": "ايواء التقوى", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عزالدين محمد ح** المسلمي", "mgrPhone": "0592208393", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "دير البلح البلد بجوار كلية فلسطين ال...", "pending": 2, "approved": 340, "unapproved": 9, "total": 351}, {"m": 70, "code": "372", "name": "ايواء المصطفى", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسام اسماعيل جابر اسماعيل", "mgrPhone": "0592208300", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 71, "code": "2094", "name": "ياقة الحنون", "active": false, "gov": "الوسطى", "date": "2026-02-28", "manager": "عبد الرحمن حكمت محمد حمد", "mgrPhone": "0595893695", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > البلد", "addrDetail": "شرق دير البلح بالقرب من حافوز الخ...", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 72, "code": "2090", "name": "بشائر الخير", "active": false, "gov": "الوسطى", "date": "2026-02-28", "manager": "حمزة جمال يوسف الحلو", "mgrPhone": "0595629272", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 73, "code": "243", "name": "بلال بن رباح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود أحمد محمود العريني", "mgrPhone": "0594800307", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "شارع عكيلة بجوار مسجد بلال بن رباح", "pending": 5, "approved": 253, "unapproved": 74, "total": 332}, {"m": 74, "code": "81", "name": "جنى الأمل", "active": false, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد ديب عبد الكريم رجب", "mgrPhone": "0592385788", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "شارع البركة- مفترق شارع ال 17", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 75, "code": "87", "name": "حافوز البركة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود اشرف عبد ربه غبن", "mgrPhone": "0594294559", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 76, "code": "166", "name": "حرب أبو بركة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "زاهر ابراهيم أحمد القاضي", "mgrPhone": "0567925951", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح المشاعلة طريق البحر بالقر...", "pending": 103, "approved": 53, "unapproved": 70, "total": 226}, {"m": 77, "code": "210", "name": "رعاية الطفولة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "فادي رفيق محمد نصير", "mgrPhone": "0599955196", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 0, "approved": 112, "unapproved": 4, "total": 116}, {"m": 78, "code": "223", "name": "رواد الخير", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سعيد عمر س*** مليحه", "mgrPhone": "0592879123", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي دير البلح البركة مقا...", "pending": 0, "approved": 171, "unapproved": 7, "total": 178}, {"m": 79, "code": "1243", "name": "ريفيرا", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "عزمي سعيد محي الدين مطر", "mgrPhone": "0595923651", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > القرعان", "addrDetail": "دير البلح - القاطع الغربي شارع الرش...", "pending": 0, "approved": 181, "unapproved": 30, "total": 211}, {"m": 80, "code": "331", "name": "زهرة الشمال", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اسامه حسين جادالله الكفارنه", "mgrPhone": "0595446040", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 81, "code": "641", "name": "ساحل النخيل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عبد الكريم محمد رجب ابو صفيه", "mgrPhone": "0599600747", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - دير البلح المشاعلة ا...", "pending": 4, "approved": 98, "unapproved": 24, "total": 126}, {"m": 82, "code": "44", "name": "ساند الإغاثي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "صفاء زياد عبد القادر ابو جلاله", "mgrPhone": "0592629564", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح - القاطع الغربي آخر المشاعلة", "pending": 0, "approved": 95, "unapproved": 5, "total": 100}, {"m": 83, "code": "676", "name": "سراج دير البلح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عدنان محمد مصطفى النجار", "mgrPhone": "0593303036", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 74, "unapproved": 11, "total": 85}, {"m": 84, "code": "628", "name": "سنعود يوماً", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أحمد نعيم أحمد مرسي", "mgrPhone": "0599330313", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 167, "unapproved": 11, "total": 178}, {"m": 85, "code": "41", "name": "شاطئ التل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد منصور شحده العرين", "mgrPhone": "0599909729", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 86, "code": "786", "name": "شرق المحطة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود عطاالله ع*** البرديني", "mgrPhone": "0592552965", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "القاطع الشرقي", "pending": 2, "approved": 206, "unapproved": 122, "total": 330}, {"m": 87, "code": "1997", "name": "شمس الحرية", "active": true, "gov": "الوسطى", "date": "2026-02-21", "manager": "رجائي زياد ع********* ابو زايده", "mgrPhone": "0592555539", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > القرعان", "addrDetail": "دير البلح - شارع الرشيد - باصات كردش", "pending": 0, "approved": 62, "unapproved": 45, "total": 107}, {"m": 88, "code": "850", "name": "شمس النهار", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد فضل عبيد ابو سعيد", "mgrPhone": "0594448957", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 1, "approved": 99, "unapproved": 21, "total": 121}, {"m": 89, "code": "2102", "name": "شهداء الأقصى", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "محمد خالد محمد ابو شريخ", "mgrPhone": "0597610597", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البلد", "addrDetail": "دير البلح مستشفى شهداء الأقصى", "pending": 161, "approved": 0, "unapproved": 0, "total": 161}, {"m": 90, "code": "760", "name": "عائدون الى الشمال", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "مروان ريحي عبد المصري", "mgrPhone": "0599527075", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "", "pending": 1, "approved": 126, "unapproved": 5, "total": 132}, {"m": 91, "code": "430", "name": "عبد الله بن رواحة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "نضال أحمد عبدالله بلال", "mgrPhone": "0598696582", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "دير البلح . اخر شارع البركة جنوبا بجوار...", "pending": 4, "approved": 226, "unapproved": 20, "total": 250}, {"m": 92, "code": "408", "name": "عسقلان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "علي محمد عبد ابو نجم", "mgrPhone": "0595770805", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "دير البلح البصة جنوب المستشفى ال...", "pending": 8, "approved": 217, "unapproved": 25, "total": 250}, {"m": 93, "code": "2095", "name": "غيث الندى", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "محمد صقر محمد حرارة", "mgrPhone": "0592692077", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "", "pending": 1, "approved": 66, "unapproved": 10, "total": 77}, {"m": 94, "code": "1995", "name": "فاطمة الزهراء", "active": true, "gov": "الوسطى", "date": "2026-02-21", "manager": "فادي جهاد فؤاد الفرعان", "mgrPhone": "0595769887", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > القرعان", "addrDetail": "", "pending": 5, "approved": 92, "unapproved": 29, "total": 126}, {"m": 95, "code": "605", "name": "فلسطين النخيل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عماد حنون محمد الكحلوت", "mgrPhone": "0593767687", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "دير البلح شارع النخيل, البصة الغربية", "pending": 146, "approved": 0, "unapproved": 0, "total": 146}, {"m": 96, "code": "389", "name": "كريم العطاء", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "تامر اسماعيل عبد المجيد التلولي", "mgrPhone": "0599188871", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "القاطع الغربي - دير البلح المشاعلة ...", "pending": 3, "approved": 156, "unapproved": 19, "total": 178}, {"m": 97, "code": "783", "name": "كلية الدعوة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسين عطا ح*** السعافين", "mgrPhone": "0598865977", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "شارع الأقصى كلية الدعوة", "pending": 0, "approved": 94, "unapproved": 20, "total": 114}, {"m": 98, "code": "442", "name": "كلية فلسطين التقنية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أكرم خليل ص*** سلامة", "mgrPhone": "0599802136", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 0, "approved": 227, "unapproved": 38, "total": 265}, {"m": 99, "code": "387", "name": "لاجئ", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "وجدي محمد محمود ابو خطاب", "mgrPhone": "0597647440", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "", "pending": 0, "approved": 142, "unapproved": 75, "total": 217}, {"m": 100, "code": "382", "name": "محطة المصدر", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "لؤي محمد مطير نصار", "mgrPhone": "0592181526", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "شارع البحر - مقابل محطة المصدر", "pending": 0, "approved": 276, "unapproved": 49, "total": 325}, {"m": 101, "code": "378", "name": "محيط مقبرة السويد", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "ثائر زياد عبد الفتاح الخالدي", "mgrPhone": "0597640001", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "دير البلح بجوار مقبرة السويدي", "pending": 18, "approved": 204, "unapproved": 3, "total": 225}, {"m": 102, "code": "353", "name": "مخيم أرض أبو سليم", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سامي سليمان محمد خطاب", "mgrPhone": "0592998427", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "دير البلح البركة قرب المطاحن", "pending": 41, "approved": 110, "unapproved": 36, "total": 187}, {"m": 103, "code": "573", "name": "مخيم أرض الجليس", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سعيد توفيق صابر الجليس", "mgrPhone": "0599332985", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 1, "approved": 160, "unapproved": 3, "total": 164}, {"m": 104, "code": "2073", "name": "مخيم أرض شاهين السلام", "active": true, "gov": "الوسطى", "date": "2026-02-24", "manager": "اشرف احمد ص ابو عمشه", "mgrPhone": "0592717669", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 1, "approved": 0, "unapproved": 9, "total": 10}, {"m": 105, "code": "2060", "name": "مخيم امل طازج", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "عامر نائل عمر صلاح", "mgrPhone": "0597870114", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "", "pending": 2, "approved": 95, "unapproved": 12, "total": 109}, {"m": 106, "code": "2075", "name": "مخيم أبو طواحينة", "active": true, "gov": "الوسطى", "date": "2026-02-24", "manager": "ماهر سعيد عبد ربه ابو عمرة", "mgrPhone": "0597118717", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "ديرالبلح شارع البركة جنوب جامع البخ...", "pending": 4, "approved": 83, "unapproved": 15, "total": 102}, {"m": 107, "code": "877", "name": "مخيم أبو عريف", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "باسم محمد عبد العزيز شاهين", "mgrPhone": "0599515737", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > أبو عريف", "addrDetail": "دير البلح - شرق شارع أبو عريف", "pending": 186, "approved": 176, "unapproved": 7, "total": 369}, {"m": 108, "code": "521", "name": "مخيم أرض ابو شعبان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد موسى عبد اللطيف ابو شماله", "mgrPhone": "0598833260", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "دير البلح غرب ابراج كلية فلسطين الت...", "pending": 1, "approved": 377, "unapproved": 33, "total": 411}, {"m": 109, "code": "600", "name": "مخيم أرض المزرعة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عاهد محمد جمعه ابو عجينة", "mgrPhone": "0599724980", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "القاطع الجنوبي دير البلح بالقرب من...", "pending": 33, "approved": 64, "unapproved": 20, "total": 117}, {"m": 110, "code": "853", "name": "مخيم اسدود", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد عبد الله عبد الرزاق نصار", "mgrPhone": "0592080520", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > أبو عريف", "addrDetail": "دير البلح - شارع ابوعريف - غرب مسج...", "pending": 0, "approved": 33, "unapproved": 9, "total": 42}, {"m": 111, "code": "765", "name": "مخيم الأمان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "توفيق عبد العزيز محمد ابو جراد", "mgrPhone": "0599455518", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "القاطع الغربي - دير البلح المشاعلة ...", "pending": 1, "approved": 59, "unapproved": 9, "total": 69}, {"m": 112, "code": "2059", "name": "مخيم الأمل السلام", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "عبد الرحيم محمود عبد الرحيم ابو عيسى", "mgrPhone": "0598710999", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح شارع السلام", "pending": 22, "approved": 45, "unapproved": 7, "total": 74}, {"m": 113, "code": "511", "name": "مخيم الاتحاد", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد موسى أحمد ابو عمشه", "mgrPhone": "0594443232", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_جنوب دير البلح_ش...", "pending": 0, "approved": 127, "unapproved": 17, "total": 144}, {"m": 114, "code": "381", "name": "مخيم الأمل أغوشين", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسين زيدان حسين ابو خوصة", "mgrPhone": "0598096681", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_جنوب دير البلح_اغ...", "pending": 9, "approved": 98, "unapproved": 1, "total": 108}, {"m": 115, "code": "2083", "name": "مخيم البدر والعودة", "active": true, "gov": "الوسطى", "date": "2026-02-27", "manager": "موسى علي ناصر اللوح", "mgrPhone": "0569981887", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "", "pending": 8, "approved": 118, "unapproved": 9, "total": 135}, {"m": 116, "code": "1239", "name": "مخيم البلدية", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "صالح سامي عبدالله عزيز", "mgrPhone": "0595464900", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البلد", "addrDetail": "", "pending": 2, "approved": 78, "unapproved": 19, "total": 99}, {"m": 117, "code": "2098", "name": "مخيم البيادر", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "يوسف جهاد حسن النجار", "mgrPhone": "0597796578", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "شرق شارع صلاح الدين ديرالبلح شار...", "pending": 4, "approved": 45, "unapproved": 2, "total": 51}, {"m": 118, "code": "800", "name": "مخيم البيان . بويغ", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسام محمد ابراهيم الحداد", "mgrPhone": "0598850861", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "دير البلح أشرق الحكر", "pending": 1, "approved": 88, "unapproved": 17, "total": 106}, {"m": 119, "code": "185", "name": "مخيم الجود", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حازم جمال ع********* ناصر", "mgrPhone": "0593995641", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_دير البلح_ شارع البر...", "pending": 0, "approved": 98, "unapproved": 43, "total": 141}, {"m": 120, "code": "258", "name": "مخيم الحازم", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حازم حمد عبد الرحمن ابو بكره", "mgrPhone": "0594362058", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "", "pending": 5, "approved": 111, "unapproved": 7, "total": 123}, {"m": 121, "code": "2084", "name": "مخيم الحسون", "active": true, "gov": "الوسطى", "date": "2026-02-27", "manager": "يوسف أحمد محمد ابو مغصيب", "mgrPhone": "0592053725", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "دير البلح -شارع البركة - مقابل مول اب...", "pending": 0, "approved": 112, "unapproved": 4, "total": 116}, {"m": 122, "code": "2264", "name": "مخيم الخالدي", "active": true, "gov": "الوسطى", "date": "2026-03-14", "manager": "ثائر محمود حسين الكفارنه", "mgrPhone": "0599460330", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > الحكر", "addrDetail": "دير البلح القاطع الجنوبي ارض الخالد...", "pending": 1, "approved": 170, "unapproved": 4, "total": 175}, {"m": 123, "code": "663", "name": "مخيم الرملة للنازحين", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "صلاح عبد العزيز عبد العزيز ابو خصيوه", "mgrPhone": "0597336221", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "جنوب غرب دير البلح شارع الرشيد غر...", "pending": 2, "approved": 106, "unapproved": 8, "total": 116}, {"m": 124, "code": "655", "name": "مخيم الرياض", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "رائد عيسى يوسف الحيل", "mgrPhone": "0595185936", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "دير البلح شارع البركة مقابل عيادة الع...", "pending": 71, "approved": 7, "unapproved": 0, "total": 78}, {"m": 125, "code": "2074", "name": "مخيم السلام الجديد", "active": true, "gov": "الوسطى", "date": "2026-02-24", "manager": "محمد فريد أحمد نبهان", "mgrPhone": "0567641897", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 126, "code": "1035", "name": "مخيم الشروق", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "صباح عبد الحكيم خالد عبد الله", "mgrPhone": "0599909362", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_جنوب دير البلح_شار...", "pending": 0, "approved": 100, "unapproved": 6, "total": 106}, {"m": 127, "code": "2283", "name": "مخيم الشمال", "active": true, "gov": "الوسطى", "date": "2026-03-26", "manager": "حازم عادل ي*** السلطان", "mgrPhone": "0592904400", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح - المعسكر - مدرسة ذكور ا...", "pending": 52, "approved": 0, "unapproved": 0, "total": 52}, {"m": 128, "code": "248", "name": "مخيم الصابرين", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "فرج فتحي أحمد بنات", "mgrPhone": "0599223740", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "دير البلح منطقة الحاووز البركة بجوار م...", "pending": 55, "approved": 0, "unapproved": 2, "total": 57}, {"m": 129, "code": "1037", "name": "مخيم الصالح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد حمدي ص*** عوض", "mgrPhone": "0597301693", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "القاطع الجنوبي شارع البركة خلف ال...", "pending": 28, "approved": 129, "unapproved": 3, "total": 160}, {"m": 130, "code": "2085", "name": "مخيم الصداقة السويسرية", "active": true, "gov": "الوسطى", "date": "2026-02-27", "manager": "محمد عبد الرحمن محمد صباح", "mgrPhone": "0594445060", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 131, "code": "2104", "name": "مخيم العزة", "active": true, "gov": "الوسطى", "date": "2026-03-01", "manager": "وسام محمد حرب ابو ناموس", "mgrPhone": "0599221014", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "دير البلح المشاعلة", "pending": 8, "approved": 168, "unapproved": 6, "total": 182}, {"m": 132, "code": "754", "name": "مخيم الغربة 1", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود محمد محمود محمد", "mgrPhone": "0595170929", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "شمال مستشفى شهداء الأقصى ق...", "pending": 1, "approved": 123, "unapproved": 10, "total": 134}, {"m": 133, "code": "2439", "name": "مخيم الفرات", "active": true, "gov": "الوسطى", "date": "2026-04-28", "manager": "علاء ديب م*** العطار", "mgrPhone": "0597778589", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "دير البلح - شارع ال 17 خلف لكانسا م...", "pending": 3, "approved": 106, "unapproved": 26, "total": 135}, {"m": 134, "code": "601", "name": "مخيم الفلاح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "ياسمين سليمان محمد حمدان", "mgrPhone": "0599492607", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "دير البلح - البركة - امتداد الصداقة الس...", "pending": 1, "approved": 243, "unapproved": 25, "total": 269}, {"m": 135, "code": "240", "name": "مخيم المسمية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمود فؤاد محمد صالح", "mgrPhone": "0598386842", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 136, "code": "116", "name": "مخيم المطاحن", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "خليل ابراهيم خليل قشطة", "mgrPhone": "0597917042", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "", "pending": 0, "approved": 86, "unapproved": 4, "total": 90}, {"m": 137, "code": "2099", "name": "مخيم المكفوفين - ذوي الهمم", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "نائل عمر ع** بشير", "mgrPhone": "0599688153", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "شرق عزبة البشايرة بجوار النخلية", "pending": 34, "approved": 0, "unapproved": 0, "total": 34}, {"m": 138, "code": "744", "name": "مخيم المتابعة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عادل محارب بخيت المتابعه", "mgrPhone": "0599867623", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_جنوب دير البلح_عرب...", "pending": 2, "approved": 156, "unapproved": 11, "total": 169}, {"m": 139, "code": "261", "name": "مخيم النجوم", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اسماعيل فتحي يحيى فياض", "mgrPhone": "0593011183", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 402, "unapproved": 3, "total": 405}, {"m": 140, "code": "891", "name": "مخيم النعمان", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عماد نعمان العبد نصار", "mgrPhone": "0599741749", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 141, "code": "508", "name": "مخيم النعيم", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عابد عايد سليمان القلاوي", "mgrPhone": "0593420201", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "", "pending": 0, "approved": 89, "unapproved": 0, "total": 89}, {"m": 142, "code": "711", "name": "مخيم الهلال", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عيسى جمعة محمد الشعافي", "mgrPhone": "0599602695", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "", "pending": 0, "approved": 121, "unapproved": 49, "total": 170}, {"m": 143, "code": "2062", "name": "مخيم الياسمين", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "محمد مبارك حميدان ابو خماش", "mgrPhone": "0599054241", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "ديرالبلح الحكر غرب محطة ابوسليم ل...", "pending": 99, "approved": 0, "unapproved": 0, "total": 99}, {"m": 144, "code": "340", "name": "مخيم جذور", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "رواء ناصر عبد الله الشرفا", "mgrPhone": "0569630037", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > المشاعلة أبو فياض", "addrDetail": "مفترق البركة مع شارع ال 17 من الج...", "pending": 5, "approved": 50, "unapproved": 14, "total": 69}, {"m": 145, "code": "325", "name": "مخيم زينة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "نعيم حمدي العبد مطر", "mgrPhone": "0599245859", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 146, "code": "2087", "name": "مخيم سمر", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "ناديه محمد ابراهيم السويركي", "mgrPhone": "0599843028", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "", "pending": 1, "approved": 98, "unapproved": 2, "total": 101}, {"m": 147, "code": "1925", "name": "مخيم شرق الدرة", "active": true, "gov": "الوسطى", "date": "2026-02-17", "manager": "نشأت حسن محمد حماد", "mgrPhone": "0598412712", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > أبو عريف", "addrDetail": "دير البلح - ملعب الدرة", "pending": 0, "approved": 95, "unapproved": 3, "total": 98}, {"m": 148, "code": "2058", "name": "مخيم عايدة", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "لبنى حسن عبدالله ابو مغصيب", "mgrPhone": "0599093703", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 5, "approved": 142, "unapproved": 2, "total": 149}, {"m": 149, "code": "28", "name": "مخيم عكا", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "سعد أحمد مبارك السويركي", "mgrPhone": "0598700011", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي_دير البلح_البركة غر...", "pending": 2, "approved": 149, "unapproved": 62, "total": 213}, {"m": 150, "code": "2063", "name": "مخيم غزة", "active": true, "gov": "الوسطى", "date": "2026-02-23", "manager": "يوسف سليم محمود ابو راشد", "mgrPhone": "0598260240", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > صلاح الدين", "addrDetail": "", "pending": 0, "approved": 102, "unapproved": 8, "total": 110}, {"m": 151, "code": "118", "name": "مخيم ليان فيصل", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "نضال مصطفى اسماعيل الشافعي", "mgrPhone": "0592639896", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > أم ظهير", "addrDetail": "القاطع الجنوبي دير البلح البركة مقا...", "pending": 17, "approved": 68, "unapproved": 0, "total": 85}, {"m": 152, "code": "2088", "name": "مخيم معاً", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "احمد عيسى أحمد قاعود", "mgrPhone": "0598994300", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "دير البلح - البركة - شرق منتزه العافي...", "pending": 48, "approved": 0, "unapproved": 0, "total": 48}, {"m": 153, "code": "1952", "name": "مخيم نازحي الشمال", "active": true, "gov": "الوسطى", "date": "2026-02-19", "manager": "نائل سعدي عبد اللطيف ابو عوده", "mgrPhone": "0592182824", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "دير البلح - شارع المزرعة", "pending": 0, "approved": 55, "unapproved": 16, "total": 71}, {"m": 154, "code": "79", "name": "مخيم نازحي شمال غزة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد احمد سليم حمدونه", "mgrPhone": "0592631357", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 6, "approved": 108, "unapproved": 39, "total": 153}, {"m": 155, "code": "2091", "name": "مخيم وسيم الشمال", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "منصور ابراهيم محمد البزعي", "mgrPhone": "0599111691", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح > البلد", "addrDetail": "", "pending": 15, "approved": 72, "unapproved": 8, "total": 95}, {"m": 156, "code": "567", "name": "مدرسة الأحمدي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "أشرف فرج الياس مقداس", "mgrPhone": "0599306962", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "دير البلح البصة شارع كلية فلسطين", "pending": 149, "approved": 0, "unapproved": 0, "total": 149}, {"m": 157, "code": "42", "name": "مدرسة العكلوك الثانوية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد وحيد محمد النواصره", "mgrPhone": "0598431432", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "القاطع الشمالي دير البلح بجوار...", "pending": 0, "approved": 37, "unapproved": 85, "total": 122}, {"m": 158, "code": "161", "name": "مدرسة المنفلوطي", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "حسام محمد صلاح صلاح", "mgrPhone": "0599054194", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > صلاح الدين", "addrDetail": "دير البلح القاطع الشمالي شارع مس...", "pending": 0, "approved": 436, "unapproved": 175, "total": 611}, {"m": 159, "code": "857", "name": "مدرسة دير البلح الأساسية", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد يوسف مطلق عيسى", "mgrPhone": "0599191421", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البلد", "addrDetail": "القاطع الشمالي دير البلح البلد", "pending": 19, "approved": 113, "unapproved": 120, "total": 252}, {"m": 160, "code": "661", "name": "مدرسة دير البلح الثانوية الصناعية دير البلح البركة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عرفان عبد القادر عبد المالك ابو خوصه", "mgrPhone": "0593229092", "researcher": "سعيد مطير ابو هولي", "resPhone": "0598703062", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 161, "code": "889", "name": "مدرسة روفيدة", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "يوسف اسماعيل رمضان احمد", "mgrPhone": "0599846010", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > مخيم دير البلح", "addrDetail": "دير البلح مدرسة روفيدة بجوار الهلال...", "pending": 3, "approved": 152, "unapproved": 52, "total": 207}, {"m": 162, "code": "214", "name": "مدرسة شهداء دير البلح", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "علي وائل و** بدير", "mgrPhone": "0592678669", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > الحكر", "addrDetail": "القاطع الشرقي دير البلح - منطقة ال...", "pending": 67, "approved": 39, "unapproved": 30, "total": 136}, {"m": 163, "code": "2285", "name": "مدينة الرباط", "active": true, "gov": "الوسطى", "date": "2026-03-26", "manager": "محمد محمود ابراهيم دويدار", "mgrPhone": "0599617744", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح > أم ظهير", "addrDetail": "دير البلح - ام ظهير - القطع الجنوبي ...", "pending": 0, "approved": 145, "unapproved": 3, "total": 148}, {"m": 164, "code": "420", "name": "مركز إيواء أسبانيا", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "اسماعيل عبد الفتاح ابراهيم ابو الجديان", "mgrPhone": "0562099942", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "", "pending": 46, "approved": 176, "unapproved": 168, "total": 390}, {"m": 165, "code": "2101", "name": "مزرعة البشارة", "active": true, "gov": "الوسطى", "date": "2026-02-28", "manager": "سعيد أحمد سالم ابو عمرة", "mgrPhone": "0598865048", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح", "addrDetail": "", "pending": 24, "approved": 76, "unapproved": 0, "total": 100}, {"m": 166, "code": "1238", "name": "ملعب الدرة", "active": true, "gov": "الوسطى", "date": "2026-01-10", "manager": "عاطف محمد صالح ابو ناجي", "mgrPhone": "0599609825", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح > البصة", "addrDetail": "دير البلح البصة ملعب الدرة", "pending": 15, "approved": 393, "unapproved": 69, "total": 477}, {"m": 167, "code": "257", "name": "نادي خدمات دير البلح", "active": false, "gov": "الوسطى", "date": "2026-01-05", "manager": "محمد محمود حسين ابو سليمية", "mgrPhone": "0500808063", "researcher": "فاتن صلاح حجو", "resPhone": "0598099549", "addr": "دير البلح", "addrDetail": "دير البلح المعسكر شارع البحر بجوار ...", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 168, "code": "843", "name": "نماء الخير", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عيد محمد سويلم ابو سلسيل", "mgrPhone": "0598263509", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "دير البلح -البركة-شرق محطة تحلية ال...", "pending": 59, "approved": 3, "unapproved": 0, "total": 62}, {"m": 169, "code": "472", "name": "نواة الخير", "active": false, "gov": "الوسطى", "date": "2026-01-05", "manager": "ابراهيم عطا عايش ابو عاصي", "mgrPhone": "0599935660", "researcher": "عبدالله سليمان مبروك", "resPhone": "0595490003", "addr": "دير البلح > صلاح الدين", "addrDetail": "دير البلح غربي شارع صلاح الدين جنو...", "pending": 0, "approved": 0, "unapproved": 0, "total": 0}, {"m": 170, "code": "189", "name": "وطن", "active": true, "gov": "الوسطى", "date": "2026-01-05", "manager": "عزمي عبد الرحمن عبد الحميد فياض", "mgrPhone": "0599791007", "researcher": "عائشة جابر صرصور", "resPhone": "0592484784", "addr": "دير البلح", "addrDetail": "", "pending": 0, "approved": 296, "unapproved": 30, "total": 326}];
+const T = {"centers": 170, "active": 163, "inactive": 7, "pending": 2512, "approved": 19738, "unapproved": 5240, "families": 27490};
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s
+  .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+  .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي')
+  .replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .toLowerCase().trim();
+
+/* highlight tokens on an escaped string, matching Arabic variants */
+const CHAR_CLASS = {'ا':'اأآإ','ي':'يىئ','ه':'هة','و':'وؤ'};
+function hl(escaped, tokens){
+  if (!tokens.length) return escaped;
+  const parts = tokens.map(t => [...t].map(ch => {
+    ch = ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return CHAR_CLASS[ch] ? '[' + CHAR_CLASS[ch] + ']' : ch;
+  }).join(''));
+  let re;
+  try { re = new RegExp('(' + parts.join('|') + ')', 'g'); } catch(e){ return escaped; }
+  return escaped.replace(re, '<mark>$1</mark>');
+}
+
+/* ---------- state ---------- */
+let state = { q:'', status:'all', sort:'default' };
+
+function tokens(q){ return norm(q).split(/\s+/).filter(Boolean); }
+
+function matches(d, toks){
+  if (!toks.length) return true;
+  const nname = norm(d.name);
+  const digits = d.code;
+  return toks.every(t => {
+    const td = t.replace(/[^\d]/g,'');
+    return (td && digits.includes(td)) || nname.includes(t);
+  });
+}
+
+function currentList(){
+  const toks = tokens(state.q);
+  let list = DATA.filter(d => matches(d, toks));
+  if (state.status === 'active')   list = list.filter(d => d.active);
+  if (state.status === 'inactive') list = list.filter(d => !d.active);
+  const S = {
+    default:  (a,b) => a.m - b.m,
+    code:     (a,b) => (+a.code) - (+b.code),
+    name:     (a,b) => norm(a.name).localeCompare(norm(b.name), 'ar'),
+    total:    (a,b) => b.total - a.total || a.m - b.m,
+    approved: (a,b) => b.approved - a.approved || a.m - b.m,
+  }[state.sort];
+  return list.sort(S);
+}
+
+/* ---------- render ---------- */
+function cardHTML(d, toks){
+  const pct = v => d.total ? (v / d.total * 100) : 0;
+  const codeHit = toks.some(t => t.replace(/[^\d]/g,'') && d.code.includes(t.replace(/[^\d]/g,'')));
+  const nameHTML = hl(esc(d.name), toks);
+  const addr = d.addr || '—';
+  return `
+  <article class="card${d.active ? '' : ' inactive'}" id="c${d.code}">
+    <div class="card-head">
+      <span class="code num${codeHit ? ' hl' : ''}">#${esc(d.code)}</span>
+      <h3>${nameHTML}</h3>
+      <span class="badge ${d.active ? 'on' : 'no'}"><span class="dot"></span>${d.active ? 'فعال' : 'غير فعال'}</span>
+    </div>
+    <div class="meta">
+      <span class="mi"><svg viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 0 1 2 0v1h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1zm14 8H5v10h16V10zm-9 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg>تسجيل: <bdi class="num">${esc(d.date)}</bdi></span>
+      <span class="mi"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 4.9-5.4 10.9-6.3 11.8a1 1 0 0 1-1.4 0C10.4 19.9 5 13.9 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg>${esc(d.gov)} — ${esc(addr)}</span>
+    </div>
+    <div class="people">
+      <div class="person">
+        <span class="role">مسؤول المركز</span>
+        <span class="pname">${esc(d.manager)}</span>
+        <a href="tel:${esc(d.mgrPhone)}"><svg viewBox="0 0 24 24"><path d="M6.6 2.8c.5-.5 1.3-.4 1.8.1l2.3 2.7c.4.5.4 1.2 0 1.7l-1 1.2a.6.6 0 0 0 0 .7 12 12 0 0 0 4.9 4.9c.3.1.6.1.8-.1l1.2-1c.5-.4 1.2-.4 1.7 0l2.6 2.3c.6.5.6 1.3.1 1.8l-1.6 1.6c-.8.8-2 1.1-3.1.7-2.5-.9-4.9-2.4-7-4.5s-3.6-4.5-4.5-7c-.4-1.1-.1-2.3.7-3.1l1.1-1z"/></svg>${esc(d.mgrPhone)}</a>
+      </div>
+      <div class="person">
+        <span class="role">باحث التنمية</span>
+        <span class="pname">${esc(d.researcher)}</span>
+        <a href="tel:${esc(d.resPhone)}"><svg viewBox="0 0 24 24"><path d="M6.6 2.8c.5-.5 1.3-.4 1.8.1l2.3 2.7c.4.5.4 1.2 0 1.7l-1 1.2a.6.6 0 0 0 0 .7 12 12 0 0 0 4.9 4.9c.3.1.6.1.8-.1l1.2-1c.5-.4 1.2-.4 1.7 0l2.6 2.3c.6.5.6 1.3.1 1.8l-1.6 1.6c-.8.8-2 1.1-3.1.7-2.5-.9-4.9-2.4-7-4.5s-3.6-4.5-4.5-7c-.4-1.1-.1-2.3.7-3.1l1.1-1z"/></svg>${esc(d.resPhone)}</a>
+      </div>
+    </div>
+    ${d.addrDetail ? `<div class="addr"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 4.9-5.4 10.9-6.3 11.8a1 1 0 0 1-1.4 0C10.4 19.9 5 13.9 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg><span>${esc(d.addrDetail)}</span></div>` : ''}
+    <div class="fam">
+      <div class="fam-row">
+        <div class="fam-chips">
+          <span class="fchip p" title="الأسر قيد الاعتماد">قيد الاعتماد <b>${fmt(d.pending)}</b></span>
+          <span class="fchip a" title="الأسر المعتمدة">معتمدة <b>${fmt(d.approved)}</b></span>
+          <span class="fchip u" title="الأسر غير المعتمدة">غير معتمدة <b>${fmt(d.unapproved)}</b></span>
+        </div>
+        <div class="fam-total">إجمالي الأسر<b>${fmt(d.total)}</b></div>
+      </div>
+      ${d.total ? `<div class="bar" title="معتمدة ${fmt(d.approved)} · قيد الاعتماد ${fmt(d.pending)} · غير معتمدة ${fmt(d.unapproved)}">
+        <span class="ba" style="width:${pct(d.approved)}%"></span>
+        <span class="bp" style="width:${pct(d.pending)}%"></span>
+        <span class="bu" style="width:${pct(d.unapproved)}%"></span>
+      </div>` : ''}
+    </div>
+  </article>`;
+}
+
+function render(){
+  const toks = tokens(state.q);
+  const list = currentList();
+  $('#grid').innerHTML = list.map(d => cardHTML(d, toks)).join('');
+  $('#empty').style.display = list.length ? 'none' : 'block';
+  const n = list.length;
+  $('#resmeta').innerHTML = state.q
+    ? `نتائج البحث عن «<b>${esc(state.q)}</b>» — <b class="num">${fmt(n)}</b> من ${fmt(T.centers)} مركزاً`
+    : `عرض <b class="num">${fmt(n)}</b> من <b class="num">${fmt(T.centers)}</b> مركزاً — جميع بيانات السجل الرقمي`;
+  $('#clearBtn').classList.toggle('on', !!state.q);
+  $('#kbdHint').style.display = state.q ? 'none' : '';
+}
+
+function renderStats(){
+  const st = [
+    {c:'var(--gold-strong)', cs:'var(--gold-soft)', ic:'M12 3c-.3 0-.6.14-.8.38L9.9 4.9C6.6 6.2 4 9.6 4 13.5V19a1 1 0 0 0 1 1h5.2l-1.9-3.6a.9.9 0 0 1 .8-1.3h5.8a.9.9 0 0 1 .8 1.3L13.8 20H19a1 1 0 0 0 1-1v-5.5c0-3.9-2.6-7.3-5.9-8.6l-1.3-1.52A1.04 1.04 0 0 0 12 3z', n:T.centers, l:'مركز إيواء مسجّل', s:`فعال ${fmt(T.active)} · غير فعال ${fmt(T.inactive)}`},
+    {c:'var(--green)', cs:'var(--green-soft)', ic:'M9.5 3.5a6 6 0 0 1 4.6 9.8l6.3 6.3a1.1 1.1 0 0 1-1.5 1.5l-6.3-6.3A6 6 0 1 1 9.5 3.5z', n:T.families, l:'إجمالي الأسر المستفيدة', s:'في جميع المراكز'},
+    {c:'var(--green)', cs:'var(--green-soft)', ic:'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z', n:T.approved, l:'الأسر المعتمدة'},
+    {c:'var(--gold-strong)', cs:'var(--gold-soft)', ic:'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 5v5.4l4 2.4-.8 1.3L11 13V7z', n:T.pending, l:'الأسر قيد الاعتماد'},
+    {c:'var(--rose)', cs:'var(--rose-soft)', ic:'M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-7h-2v5h2V9z', n:T.unapproved, l:'الأسر غير المعتمدة'},
+  ];
+  $('#stats').innerHTML = st.map(s => `
+    <div class="stat" style="--c:${s.c};--cs:${s.cs}">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="${s.ic}"/></svg></div>
+      <div><b class="num">${fmt(s.n)}</b><span>${s.l}</span>${s.s ? `<span class="sub">${s.s}</span>` : ''}</div>
+    </div>`).join('');
+
+  $('#totals').innerHTML = `
+    <span class="t-title"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6zm2 0v2h4V4H5zm6 0v2h4V4h-4zm6 0v2h4V4h-4zM5 10v2h4v-2H5zm6 0v2h4v-2h-4zm6 0v2h4v-2h-4zM5 14v2h4v-2H5zm6 0v2h4v-2h-4zm6 0v2h4v-2h-4z"/></svg>الإجمالي العام للسجل</span>
+    <span class="t-item">قيد الاعتماد<b class="num">${fmt(T.pending)}</b></span>
+    <span class="t-item">معتمدة<b class="num">${fmt(T.approved)}</b></span>
+    <span class="t-item">غير معتمدة<b class="num">${fmt(T.unapproved)}</b></span>
+    <span class="t-item">إجمالي الأسر<b class="num">${fmt(T.families)}</b></span>`;
+}
+
+/* ---------- events ---------- */
+let tId;
+$('#q').addEventListener('input', e => {
+  clearTimeout(tId);
+  tId = setTimeout(() => { state.q = e.target.value; render(); }, 90);
+});
+$('#q').addEventListener('search', () => { state.q = $('#q').value; render(); });
+$('#clearBtn').addEventListener('click', () => {
+  $('#q').value = ''; state.q = ''; render(); $('#q').focus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('#q')){ e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  if (e.key === 'Escape' && document.activeElement === $('#q')){ $('#q').value=''; state.q=''; render(); }
+});
+$('#statusChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip-f'); if (!b) return;
+  document.querySelectorAll('.chip-f').forEach(x => x.classList.toggle('on', x === b));
+  state.status = b.dataset.st; render();
+});
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+/* theme */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('#icMoon').style.display = t === 'dark' ? 'none' : '';
+  $('#icSun').style.display  = t === 'dark' ? '' : 'none';
+  try { localStorage.setItem('tents-theme', t); } catch(e){}
+}
+$('#themeBtn').addEventListener('click', () =>
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+(function(){
+  let t = null;
+  try { t = localStorage.getItem('tents-theme'); } catch(e){}
+  if (!t) t = (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  setTheme(t);
+})();
+
+/* init */
+$('#genNote').textContent = 'آخر تحديث للبيانات: ' + DATA.map(d=>d.date).sort().slice(-1)[0];
+renderStats();
+render();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a640c799cc5aa88c',t:'MTc5NjI4MjEyMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a640c799cc5aa88c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
