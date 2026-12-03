@@ -257,6 +257,12 @@
 
   ::selection{background:var(--gold-soft);color:var(--gold)}
 
+  .warn{
+    max-width:1200px;margin:14px auto 0;padding:11px 16px;
+    background:var(--rose-soft);border:1px solid var(--rose-line);
+    color:var(--rose);border-radius:13px;font-size:13.5px;font-weight:600;line-height:1.7;
+  }
+
   @media (max-width:640px){
     .head-in{gap:10px}
     .brand h1{font-size:15px;white-space:normal}
@@ -520,31 +526,42 @@ $('#themeBtn').addEventListener('click', () =>
   setTheme(t);
 })();
 
-/* ---------- PWA: تثبيت + عمل دون اتصال ---------- */
-let deferredPrompt = null;
-const ib = $('#installBtn');
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  ib.style.display = 'grid';
-});
-ib.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  try { await deferredPrompt.userChoice; } catch (err) {}
-  deferredPrompt = null;
-  ib.style.display = 'none';
-});
-window.addEventListener('appinstalled', () => { ib.style.display = 'none'; });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
+  /* ---------- PWA: تثبيت + عمل دون اتصال ---------- */
+  let deferredPrompt = null;
+  const ib = $('#installBtn');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    ib.style.display = 'grid';
+  });
+  ib.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (err) {}
+    deferredPrompt = null;
+    ib.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => { ib.style.display = 'none'; });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        /* sw.js غير موجود على الاستضافة — نبّه المسؤول */
+        const w = document.createElement('div');
+        w.className = 'warn';
+        w.innerHTML = '<b>⚠ وضع العمل دون اتصال والتثبيت غير مفعّلين:</b> ' +
+          'ملفات الحزمة المرافقة غير مرفوعة على الاستضافة. ارفع الملفات كاملة ' +
+          '(index.html + sw.js + manifest.webmanifest + favicon.ico + مجلد icons) ' +
+          'في نفس المجلد ثم أعد النشر.';
+        const st = document.querySelector('.stats');
+        st.parentNode.insertBefore(w, st);
+      });
+    });
+  }
 
 /* init */
 $('#genNote').textContent = 'آخر تحديث للبيانات: ' + DATA.map(d=>d.date).sort().slice(-1)[0];
 renderStats();
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a641762ceda05dab',t:'MTc5NjI4OTI3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a641762ceda05dab',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
