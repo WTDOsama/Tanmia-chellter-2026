@@ -263,6 +263,24 @@
     color:var(--rose);border-radius:13px;font-size:13.5px;font-weight:600;line-height:1.7;
   }
 
+  /* ===== بانر عداد الزوار ===== */
+  .visitor-banner{max-width:1200px;margin:16px auto 0;padding:0 20px}
+  .vb-in{
+    background:linear-gradient(135deg,#f7c56a,#e8930c 55%,#d97706);
+    border-radius:16px;padding:11px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    box-shadow:0 4px 14px rgba(217,119,6,.28);color:#fff;
+  }
+  .vb-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+  .vb-ic svg{width:22px;height:22px;fill:#fff}
+  .vb-t{font-weight:700;font-size:15px}
+  #visitorNum{
+    font-size:25px;font-weight:800;letter-spacing:.5px;line-height:1;
+    background:rgba(255,255,255,.2);border-radius:10px;padding:6px 14px;
+    font-variant-numeric:tabular-nums;min-width:64px;text-align:center;
+  }
+  .vb-sub{margin-inline-start:auto;font-size:12.5px;font-weight:600;opacity:.95}
+  @media (max-width:520px){.vb-sub{margin-inline-start:0;flex-basis:100%;opacity:.9}}
+
   @media (max-width:640px){
     .head-in{gap:10px}
     .brand h1{font-size:15px;white-space:normal}
@@ -312,6 +330,15 @@
     </button>
   </div>
 </header>
+
+<div class="visitor-banner">
+  <div class="vb-in">
+    <span class="vb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2c-3.7 0-9 1.9-9 5.5V21a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-1.5c0-3.6-5.3-5.5-9-5.5z"/></svg></span>
+    <span class="vb-t">أنت الزائر رقم</span>
+    <b class="num" id="visitorNum">—</b>
+    <span class="vb-sub" id="visitorSub">…جارٍ جلب عدد الزوار</span>
+  </div>
+</div>
 
 <section class="stats" id="stats"></section>
 
@@ -558,7 +585,80 @@ $('#themeBtn').addEventListener('click', () =>
     });
   }
 
-/* init */
+/* ---------- عداد الزوار ---------- */
+(function(){
+  const numEl = $('#visitorNum'), subEl = $('#visitorSub');
+  const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+  const fmtN = n => n.toLocaleString('en-US');
+
+  /* زيارات هذا الجهاز */
+  const localVisits = (parseInt(lsGet('vr_local'), 10) || 0) + 1;
+  lsSet('vr_local', localVisits);
+  let lastGlobal = parseInt(lsGet('vr_global'), 10) || 0;
+
+  function show(n, note){
+    numEl.textContent = n > 0 ? fmtN(n) : '—';
+    if (note) subEl.textContent = note;
+  }
+
+  /* JSONP — يعمل من أي نطاق دون قيود CORS */
+  function jsonp(base, cb, timeout){
+    const s = document.createElement('script');
+    const f = '_vcb' + Math.round(Math.random() * 1e9);
+    let finished = false;
+    const t = setTimeout(() => { cleanup(); }, timeout || 4500);
+    function cleanup(){
+      clearTimeout(t);
+      if (s.parentNode) s.parentNode.removeChild(s);
+      try { delete window[f]; } catch(e){ window[f] = undefined; }
+    }
+    window[f] = res => {
+      if (finished) return;
+      finished = true; cleanup();
+      cb(res);
+    };
+    s.onerror = cleanup;
+    s.src = base + (base.includes('?') ? '&' : '?') + 'callback=' + f;
+    document.head.appendChild(s);
+  }
+
+  const API = 'https://abacus.jasoncameron.dev';
+  const NS = 'tanmiya-helter2026', KEY = 'zwar';
+  const online = navigator.onLine !== false;
+
+  /* العرض الفوري قبل وصول رد الشبكة */
+  if (lastGlobal)        show(lastGlobal, 'زياراتك: ' + fmtN(localVisits));
+  else if (!online)      show(localVisits, 'وضع دون اتصال — زيارات جهازك');
+  /* غير ذلك: يبقى «—» مع جارٍ الجلب */
+
+  function apply(res){
+    if (res && res.value > 0){
+      lsSet('vr_global', res.value);
+      show(res.value, 'زياراتك: ' + fmtN(localVisits));
+      return true;
+    }
+    return false;
+  }
+
+  let hitDone = false;
+  try { hitDone = sessionStorage.getItem('vr_hit') === '1'; } catch(e){}
+
+  function countMe(){
+    jsonp(API + '/hit/' + NS + '/' + KEY, res => {
+      if (!apply(res)) subEl.textContent = 'تعذّر جلب العدد — سيعاد المحاولة عند الاتصال';
+    });
+  }
+  function peek(){
+    jsonp(API + '/get/' + NS + '/' + KEY, apply);
+  }
+
+  if (online){
+    if (!hitDone){ countMe(); try { sessionStorage.setItem('vr_hit', '1'); } catch(e){} }
+    else peek(); /* نفس الجلسة: اعرض العدد دون زيادته */
+  }
+  window.addEventListener('online', () => { if (!hitDone) countMe(); else peek(); });
+})();
 $('#genNote').textContent = 'آخر تحديث للبيانات: ' + DATA.map(d=>d.date).sort().slice(-1)[0];
 renderStats();
 render();
