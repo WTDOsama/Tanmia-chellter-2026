@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "سجل مراكز ومخيمات الإيواء — دير البلح",
+  "short_name": "مراكز الإيواء",
+  "description": "قائمة تفاعلية بمراكز ومخيمات الإيواء في المحافظة الوسطى - دير البلح، مع بحث سريع برقم المركز أو اسمه — تعمل دون اتصال",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#d97706",
+  "categories": ["government", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
